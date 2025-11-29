@@ -3,7 +3,6 @@ const keywordInput = document.getElementById("keywordInput");
 const addBtn = document.getElementById("addBtn");
 const filtersList = document.getElementById("filtersList");
 const enableAutoAccept = document.getElementById("enableAutoAccept");
-const humanizeClicks = document.getElementById("humanizeClicks");
 const delaySlider = document.getElementById("delaySlider");
 const delayValue = document.getElementById("delayValue");
 const scanBtn = document.getElementById("scanBtn");
@@ -23,7 +22,6 @@ async function initializeUI() {
 
   // Load settings
   enableAutoAccept.checked = settings.enableAutoAccept !== false;
-  humanizeClicks.checked = settings.humanizeClicks !== false;
   delaySlider.value = settings.delaySeconds || 4;
   updateDelayDisplay();
 }
@@ -36,7 +34,6 @@ keywordInput.addEventListener("keypress", (e) => {
 
 delaySlider.addEventListener("input", updateDelayDisplay);
 enableAutoAccept.addEventListener("change", saveSettings);
-humanizeClicks.addEventListener("change", saveSettings);
 delaySlider.addEventListener("change", saveSettings);
 
 scanBtn.addEventListener("click", scanCurrentPage);
@@ -97,7 +94,7 @@ function updateDelayDisplay() {
 async function saveSettings() {
   const settings = await getSettings();
   settings.enableAutoAccept = enableAutoAccept.checked;
-  settings.humanizeClicks = humanizeClicks.checked;
+  settings.humanizeClicks = true; // Always enabled
   settings.delaySeconds = parseInt(delaySlider.value);
 
   await chrome.storage.sync.set({ settings });
@@ -129,14 +126,13 @@ async function resetAll() {
       filters: [],
       enableAutoAccept: true,
       humanizeClicks: true,
-      delaySeconds: 4,
+      delaySeconds: 4
     };
 
     await chrome.storage.sync.set({ settings: defaultSettings });
 
     filtersList.innerHTML = "";
     enableAutoAccept.checked = true;
-    humanizeClicks.checked = true;
     delaySlider.value = 4;
     updateDelayDisplay();
 
