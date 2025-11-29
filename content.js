@@ -378,7 +378,7 @@ const observer = new MutationObserver((mutations) => {
     console.log(
       "[LinkedIn Smart Acceptor] New cards detected via scroll, rescanning..."
     );
-    scanAndProcess();
+    scanAndProcessInvitations();
   }, 500);
 });
 
