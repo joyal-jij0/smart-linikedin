@@ -6,6 +6,9 @@ console.log("[LinkedIn Smart Acceptor] Content script loaded");
 let isProcessing = false;
 let processedInvitations = new Set();
 
+// Run initial scan when page loads
+runInitialScan();
+
 // Initialize the MutationObserver for infinite scroll
 initializeMutationObserver();
 
@@ -15,8 +18,37 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     scanAndProcessInvitations().then((found) => {
       sendResponse({ found: found });
     });
+    return true; // Keep message channel open for async response
   }
 });
+
+// Run initial scan after page loads
+function runInitialScan() {
+  // Wait for page to fully load, then scan
+  const checkAndScan = () => {
+    const cards = document.querySelectorAll(
+      'div[role="listitem"][data-view-name="pending-invitation"], div[data-view-name="pending-invitation"]'
+    );
+    if (cards.length > 0) {
+      console.log(
+        "[LinkedIn Smart Acceptor] Initial scan triggered - found cards on page"
+      );
+      scanAndProcessInvitations();
+    } else {
+      // Retry after a short delay (LinkedIn loads content dynamically)
+      setTimeout(checkAndScan, 1000);
+    }
+  };
+
+  // Start checking after DOM is ready
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      setTimeout(checkAndScan, 2000); // Wait 2s for LinkedIn to load content
+    });
+  } else {
+    setTimeout(checkAndScan, 2000); // Page already loaded, wait for dynamic content
+  }
+}
 
 // Initialize MutationObserver to watch for new invitations as user scrolls
 function initializeMutationObserver() {
@@ -337,6 +369,28 @@ async function scanAndProcessInvitations() {
     return 0;
   }
 }
+
+// AUTO-SCAN: Watch for new invitation cards being added to the DOM
+const observer = new MutationObserver((mutations) => {
+  // Debounce: only scan after 500ms of no mutations
+  clearTimeout(window.scanTimeout);
+  window.scanTimeout = setTimeout(() => {
+    console.log(
+      "[LinkedIn Smart Acceptor] New cards detected via scroll, rescanning..."
+    );
+    scanAndProcess();
+  }, 500);
+});
+
+// Start observing the main feed container for changes
+const feedContainer = document.querySelector("main") || document.body;
+observer.observe(feedContainer, {
+  childList: true,
+  subtree: true,
+  attributes: false,
+});
+
+console.log("[LinkedIn Smart Acceptor] Auto-scan watcher activated");
 
 // Periodically scan if auto-accept is enabled
 setInterval(async () => {

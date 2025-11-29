@@ -21,6 +21,24 @@ chrome.runtime.onInstalled.addListener(async () => {
   }
 });
 
+// Watch for tab URL changes (LinkedIn is a SPA, so we need to inject script on navigation)
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  // Only act when URL changes and it's a mynetwork page
+  if (changeInfo.url && changeInfo.url.includes("linkedin.com/mynetwork")) {
+    console.log(
+      "[LinkedIn Smart Acceptor] Detected navigation to mynetwork, injecting content script"
+    );
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: tabId },
+        files: ["content.js"],
+      });
+    } catch (error) {
+      console.log("[LinkedIn Smart Acceptor] Script injection error:", error);
+    }
+  }
+});
+
 // Listen for updates to storage
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "sync" && changes.settings) {
