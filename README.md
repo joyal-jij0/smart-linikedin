@@ -1,189 +1,315 @@
 # LinkedIn Smart Acceptor - Chrome Extension
 
-Automatically accept LinkedIn connection requests based on custom keywords. This extension is fully private, runs locally, and uses your existing LinkedIn session.
+**Automatically accept LinkedIn connection requests based on custom keywords with humanized automation to avoid detection.**
 
-## 🎯 Features
-
-- **Smart Filtering**: Add keywords to filter connection requests (e.g., "Recruiter", "Python", "CTO")
-- **Humanized Automation**: Configurable delays between clicks (2-7 seconds) to avoid LinkedIn's rate limiting
-- **Infinite Scroll Support**: Automatically processes new invitations as you scroll
-- **Local & Private**: All data stored locally in Chrome sync storage, no external servers
-- **Easy Toggle**: Enable/disable automation with a single checkbox
-- **Manual Scan**: One-click button to manually scan the current page
-- **Zero Configuration**: Works out of the box with sensible defaults
-
-## 📋 Installation
-
-### Quick Setup
-
-1. **Open Chrome Extensions Page**
-   - Visit `chrome://extensions/` in your browser
-   - Enable "Developer mode" (toggle in top-right corner)
-
-2. **Load the Extension**
-   - Click "Load unpacked"
-   - Navigate to `/Users/joyaljijo/Developer/smart-linikedin` and select it
-   - The extension should now appear in your toolbar
-
-3. **Verify Installation**
-   - You should see the "LinkedIn Smart Acceptor" icon in your Chrome toolbar
-   - Click it to open the popup
-
-## 🚀 Usage
-
-### Step 1: Add Filters
-
-1. Click the extension icon in your toolbar
-2. Enter a keyword in the text field (e.g., "Recruiter", "Python", "Founder")
-3. Click "Add Filter"
-4. Repeat for multiple keywords
-5. Your keywords appear as blue tags below the input
-
-### Step 2: Configure Settings
-
-- **Enable auto-accept**: Checkbox to toggle automation
-- **Humanize clicks**: Adds random 2-7 second delays between clicks
-- **Delay between clicks**: Slider to set average delay (1-10 seconds)
-
-### Step 3: Start Automating
-
-1. Navigate to https://www.linkedin.com/mynetwork/
-2. The extension automatically starts scanning for new invitations
-3. Matching profiles will be auto-accepted according to your settings
-4. Or click "Scan Current Page" button for manual scanning
-
-## 🔍 How It Works
-
-### What Gets Matched?
-
-The extension searches through:
-- Profile name
-- Headline (job title, current role)
-
-Examples:
-- Filter: "Recruiter" → Matches profiles with "Recruiter" in their headline
-- Filter: "Python" → Matches profiles mentioning "Python" in name or headline
-- Filter: "Founder" → Matches "Co-founder", "Founder of...", etc.
-
-**Matching is case-insensitive and works with partial text.**
-
-### Automation Process
-
-1. **Scan**: Content script finds all invitation cards on the page
-2. **Extract**: Gets name and headline from each card
-3. **Match**: Checks if profile data contains any of your keywords
-4. **Humanize**: Waits random delay (2-7 seconds)
-5. **Accept**: Clicks the "Accept" button
-6. **Monitor**: Watches for new invitations via MutationObserver
-
-## ⚙️ Technical Architecture
-
-### Files Overview
-
-- **`manifest.json`** - Extension configuration (Manifest V3)
-- **`popup.html`** - UI for settings and filter management
-- **`popup.css`** - Styling matching LinkedIn's design
-- **`popup.js`** - Settings UI logic and storage management
-- **`content.js`** - Main automation logic (runs on LinkedIn pages)
-- **`background.js`** - Service worker for persistence
-
-### Storage
-
-All settings saved in Chrome's `sync` storage:
-```json
-{
-  "filters": ["Recruiter", "Python", "CTO"],
-  "enableAutoAccept": true,
-  "humanizeClicks": true,
-  "delaySeconds": 4
-}
-```
-
-Syncs across all your devices where you're logged into Chrome.
-
-## 🛡️ Privacy & Safety
-
-- ✅ No data is sent to external servers
-- ✅ All processing happens locally in your browser
-- ✅ Only accesses `linkedin.com/mynetwork/*` pages
-- ✅ Uses Chrome's native storage API
-- ✅ Humanized clicking (random delays) to avoid detection
-- ✅ Can be disabled/reset at any time
-
-## ⚠️ Best Practices
-
-1. **Start Conservative**: Begin with common keywords only
-2. **Monitor First**: Run with automation off, use "Scan" button to test
-3. **Use Humanization**: Keep "Humanize clicks" enabled to avoid LinkedIn limits
-4. **Regular Review**: Periodically check matched profiles in your network
-5. **Respect LinkedIn's ToS**: This tool accepts invitations, doesn't send them
-
-## 🐛 Troubleshooting
-
-### Extension doesn't appear in toolbar
-- Refresh the extension (`chrome://extensions/` → click refresh icon)
-- Check that `manifest.json` is in the folder
-
-### "Scan Current Page" button shows no matches
-- Ensure you're on `linkedin.com/mynetwork/` page
-- Wait a few seconds for page to load
-- Try scrolling down to load more invitations
-- Check that you have filters added
-
-### Auto-accept not working
-- Verify "Enable auto-accept" checkbox is checked
-- Check that you have filters added
-- Open DevTools (F12) → Console to see debug messages
-- Ensure you're on the mynetwork page
-
-### Getting LinkedIn rate limits
-- Increase the delay between clicks (slider to 6-10 seconds)
-- Reduce the number of filters to be more selective
-- Take breaks between automation sessions
-
-## 🔧 Advanced Configuration
-
-To modify default behavior, edit the `popup.js` file:
-
-```javascript
-// In getSettings() function, change defaults:
-const defaultSettings = {
-  filters: [],
-  enableAutoAccept: true,        // Auto-enable automation
-  humanizeClicks: true,          // Always use delays
-  delaySeconds: 4                // Default 4-second delay
-};
-```
-
-## 📊 Development Notes
-
-### Content Script Limitations
-- Cannot read cross-domain data
-- Can only modify DOM on LinkedIn pages
-- Limited to pages matching `https://www.linkedin.com/mynetwork/*`
-
-### LinkedIn DOM Classes
-LinkedIn uses obfuscated class names. The script tries multiple selectors:
-- `[data-test-id]` attributes (more stable)
-- Common class patterns (`.artdeco-*`, `.mn-*`)
-- Text content matching as fallback
-
-If LinkedIn changes their DOM structure significantly, selectors may need updating.
-
-## 🤝 Support
-
-For issues or improvements:
-1. Check the browser console (F12) for error messages
-2. Verify manifest.json is valid JSON
-3. Ensure all files are in the same directory
-4. Try disabling/re-enabling the extension
-
-## 📝 License
-
-Personal use extension. Modify as needed for your workflow.
+This extension is fully private, runs locally in your browser, and uses your existing LinkedIn session. No data is sent to external servers.
 
 ---
 
-**Last Updated**: November 2025
-**Version**: 1.0
-**Compatibility**: Chrome/Edge (Manifest V3)
+## 📋 Table of Contents
+
+- [Features](#-features)
+- [Prerequisites](#-prerequisites)
+- [Installation](#-installation)
+  - [Clone the Repository](#1-clone-the-repository)
+  - [Load in Chrome](#2-load-the-extension-in-chrome)
+- [Quick Start](#-quick-start)
+- [Usage Guide](#-usage-guide)
+- [How It Works](#-how-it-works)
+- [Technical Details](#-technical-details)
+- [Troubleshooting](#-troubleshooting)
+- [Privacy & Safety](#️-privacy--safety)
+- [License](#-license)
+
+---
+
+## 🎯 Features
+
+- ✅ **Smart Keyword Filtering** - Add custom keywords to automatically accept matching connection requests
+- ✅ **Humanized Automation** - Random 2-7 second delays between clicks to avoid LinkedIn detection
+- ✅ **Infinite Scroll Support** - Automatically processes new invitations as you scroll through your network
+- ✅ **100% Private & Local** - All data stored locally in Chrome sync storage, no external servers
+- ✅ **One-Click Enable/Disable** - Toggle automation on/off with a single checkbox
+- ✅ **Manual Scan Option** - Manually scan and process invitations when needed
+- ✅ **Zero Configuration** - Works out of the box with intelligent defaults
+- ✅ **Automatic Activation** - Starts processing as soon as you navigate to LinkedIn's "My Network" page
+
+---
+
+## 📦 Prerequisites
+
+Before you begin, ensure you have:
+
+- **Google Chrome** or **Chromium-based browser** (v90+)
+- **Git** installed on your system ([Download Git](https://git-scm.com/))
+- **Administrator access** to install Chrome extensions (developer mode)
+
+---
+
+## 🔧 Installation
+
+### Step 1: Clone the Repository
+
+Open your terminal and run:
+
+```bash
+# Navigate to your desired directory (e.g., Desktop, Documents, or a Projects folder)
+cd ~/Developer
+
+# Clone the repository
+git clone https://github.com/yourusername/smart-linkedin-acceptor.git
+
+# Navigate into the project folder
+cd smart-linkedin-acceptor
+```
+
+Or manually download the ZIP file and extract it to your preferred location.
+
+### Step 2: Load the Extension in Chrome
+
+1. **Open Chrome Extensions Page**
+
+   - Open Google Chrome
+   - Go to `chrome://extensions/` (or: Menu → More Tools → Extensions)
+   - Enable **"Developer mode"** using the toggle in the top-right corner
+
+2. **Load the Extension**
+
+   - Click the **"Load unpacked"** button
+   - Navigate to your cloned/downloaded `smart-linkedin-acceptor` folder
+   - Click **"Select Folder"** to load the extension
+
+3. **Verify Installation**
+   - You should see "LinkedIn Smart Acceptor" in your extensions list
+   - The extension icon will appear in your Chrome toolbar (top-right)
+   - Click the icon to verify the popup opens correctly
+
+---
+
+## 🚀 Quick Start
+
+### First Time Setup (2 minutes)
+
+1. **Click the extension icon** in your Chrome toolbar
+2. **Add your first filter**:
+   - Enter a keyword (e.g., "Python", "Recruiter", "Startup")
+   - Click "Add Filter"
+   - Repeat for additional keywords
+3. **Enable automation**:
+   - Check "Enable auto-accept"
+   - Leave other settings at defaults
+4. **Navigate to LinkedIn**:
+   - Go to https://www.linkedin.com/mynetwork/
+   - The extension automatically starts scanning and accepting matching invitations
+
+---
+
+## 📖 Usage Guide
+
+### Adding Filters
+
+**Keywords to filter connection requests:**
+
+1. Open the extension popup
+2. Enter a keyword in the text field:
+   - Examples: "Recruiter", "Python Developer", "CTO", "Founder", "AI Engineer"
+3. Click "Add Filter"
+4. Keywords appear as blue tags below the input
+5. Remove filters by clicking the "×" on any tag
+
+**Matching behavior:**
+
+- Keywords are **case-insensitive**
+- Searches profile **name** and **headline** (job title)
+- Partial matches work ("Python" matches "Python Developer", "Python Enthusiast", etc.)
+
+
+## 🔍 How It Works
+
+### Processing Flow
+
+```
+1. DETECT
+   └─ Scans page for LinkedIn invitation cards using DOM selectors
+
+2. EXTRACT
+   └─ Extracts profile name and headline from each card
+
+3. MATCH
+   └─ Checks if profile data contains any of your keywords
+
+4. HUMANIZE
+   └─ Waits random delay (2-7 seconds) to avoid detection
+
+5. ACCEPT
+   └─ Clicks the "Accept" button
+
+6. MONITOR
+   └─ Watches DOM for new cards via MutationObserver
+   └─ Re-scans automatically when new invitations load
+```
+
+### What Gets Matched?
+
+The extension searches within:
+
+- **Profile Name** - First and last name of the person
+- **Headline** - Current job title, position, or professional description
+
+**Examples:**
+| Filter | Matches | Doesn't Match |
+|--------|---------|---------------|
+| "Python" | "Senior Python Developer", "Python Engineer" | "Java Developer" |
+| "Recruiter" | "Tech Recruiter", "HR Recruiter", "Recruiting Manager" | "HR Manager" |
+| "Founder" | "Co-founder of...", "Founder & CEO", "Startup Founder" | "Employee" |
+| "AI" | "AI Engineer", "AI/ML Specialist", "AI Research" | "Data Analyst" |
+
+
+---
+
+## 🐛 Troubleshooting
+
+### Extension Icon Doesn't Appear
+
+**Problem**: After loading unpacked, extension icon is not visible in toolbar
+
+**Solutions**:
+
+```bash
+# 1. Refresh the extension
+chrome://extensions/  # → Click refresh icon
+
+# 2. Check folder path
+# Ensure you selected the correct folder containing manifest.json
+
+# 3. Re-enable the extension
+chrome://extensions/  # → Toggle extension OFF and back ON
+
+# 4. Clear Chrome cache
+# Chrome Menu → Settings → Privacy and security → Clear browsing data
+```
+
+### Invitations Not Being Accepted
+
+**Problem**: Auto-accept is enabled but invitations aren't being accepted
+
+**Checklist**:
+
+- [ ] Extension is enabled in `chrome://extensions/`
+- [ ] You have at least one filter added
+- [ ] "Enable auto-accept" checkbox is checked
+- [ ] You're on `https://www.linkedin.com/mynetwork/` page (exact URL)
+- [ ] Invitations are loaded (scroll down if list is empty)
+- [ ] Profile names/headlines contain your filter keywords
+
+**Debug Steps**:
+
+```bash
+# 1. Open DevTools
+Press F12 (Windows/Linux) or Cmd+Option+I (Mac)
+
+# 2. Go to Console tab
+
+# 3. Look for messages like:
+# "[LinkedIn Smart Acceptor] Found X invitation card(s)"
+# "[LinkedIn Smart Acceptor] Extracted - Name: 'John', Headline: 'Python Developer'"
+
+# 4. If no messages appear:
+# - Check that content.js is loaded
+# - Verify you're on the correct page
+# - Try manually clicking "Scan Current Page"
+```
+
+### "No Matches Found" Even Though Cards Exist
+
+**Problem**: Extension finds cards but doesn't match any profiles
+
+**Solutions**:
+
+1. **Check your filter keywords** - They must appear in name or headline
+2. **Test with broad keywords** - Try "developer", "engineer", "manager"
+3. **Inspect the actual profile text**:
+   - On LinkedIn, hover over a name to see full headline
+   - Ensure your keyword appears in that text
+4. **Try manual scan first**:
+   - Disable auto-accept
+   - Click "Scan Current Page"
+   - Check console for extracted data
+
+### Getting LinkedIn Rate Limits
+
+**Problem**: LinkedIn is blocking requests (too many acceptances)
+
+**Solutions**:
+
+1. **Increase delay between clicks**:
+
+   - Move slider to 7-10 seconds
+   - This spaces out acceptances more
+
+2. **Take breaks**:
+
+   - Let extension run for 1-2 minutes
+   - Close LinkedIn
+   - Wait 30 minutes before resuming
+
+3. **Reduce filters**:
+
+   - Use fewer, more selective keywords
+   - This processes fewer invitations per session
+
+4. **Monitor acceptance rate**:
+   - Check your notifications for rate limit messages
+   - Stop the extension if you see warnings
+
+### Extension Stops Working After LinkedIn Update
+
+**Problem**: Extension was working but suddenly stops finding cards
+
+**Troubleshooting**:
+
+1. **Reload extension**: `chrome://extensions/` → Refresh
+2. **Hard refresh LinkedIn page**: Ctrl+Shift+R (Windows) or Cmd+Shift+R (Mac)
+3. **Check console for errors**: F12 → Console tab
+4. **Report issue**: If problem persists, LinkedIn may have changed their DOM
+
+---
+
+## 🛡️ Privacy & Safety
+
+### Data Handling
+
+| Aspect               | Details                                    |
+| -------------------- | ------------------------------------------ |
+| **Data Location**    | 100% stored locally in Chrome sync storage |
+| **External Servers** | None - no data is sent anywhere            |
+| **Network Requests** | Only to LinkedIn (standard browsing)       |
+| **Data Collection**  | None - extension doesn't track usage       |
+| **Third-party APIs** | None used                                  |
+
+### Security Features
+
+- ✅ **No authentication required** - Uses your existing LinkedIn session
+- ✅ **No permissions to access other sites** - Only runs on `linkedin.com/mynetwork/*`
+- ✅ **No localStorage or cookies** - Uses Chrome's secure sync storage
+- ✅ **Open source** - Code is publicly auditable
+
+### LinkedIn ToS Compliance
+
+**What this extension DOES:**
+
+- ✅ Accept connection requests (using LinkedIn's own UI)
+- ✅ Automate clicks on existing buttons
+- ✅ Process invitations you've already received
+
+**What this extension DOES NOT do:**
+
+- ❌ Send connection requests
+- ❌ Access messages or private data
+- ❌ Bypass LinkedIn's security
+- ❌ Impersonate anyone
+- ❌ Violate any LinkedIn policies
+
+**Recommendation**: Review LinkedIn's Terms of Service to ensure automation aligns with your usage.
+
+---
