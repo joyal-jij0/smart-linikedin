@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinkedIn Smart Acceptor</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>LinkedIn Smart Acceptor</h1>
+
+      <div class="settings-section">
+        <h2>Filters</h2>
+        <p class="description">
+          Enter keywords to filter connection requests. Profiles containing any
+          of these keywords will be auto-accepted.
+        </p>
+
+        <div class="input-group">
+          <input
+            type="text"
+            id="keywordInput"
+            placeholder="e.g., Recruiter, Python, Founder"
+          />
+          <button id="addBtn" class="btn btn-primary">Add Filter</button>
+        </div>
+
+        <div id="filtersList" class="filters-list">
+          <!-- Keywords will be added here -->
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h2>Automation Settings</h2>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="enableAutoAccept" />
+          <span>Enable auto-accept (only on mynetwork page)</span>
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="humanizeClicks" />
+          <span>Humanize clicks (random delays 2-7 seconds)</span>
+        </label>
+
+        <div class="delay-group">
+          <label>Delay between clicks (seconds):</label>
+          <div class="delay-input-group">
+            <input
+              type="range"
+              id="delaySlider"
+              min="1"
+              max="10"
+              value="4"
+              class="slider"
+            />
+            <span id="delayValue">4</span>s
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h2>Manual Actions</h2>
+        <button id="scanBtn" class="btn btn-secondary">
+          Scan Current Page
+        </button>
+        <button id="resetBtn" class="btn btn-danger">Reset All</button>
+      </div>
+
+      <div id="status" class="status-message"></div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
