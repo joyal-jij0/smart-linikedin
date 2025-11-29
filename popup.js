@@ -126,7 +126,7 @@ async function resetAll() {
       filters: [],
       enableAutoAccept: true,
       humanizeClicks: true,
-      delaySeconds: 4
+      delaySeconds: 4,
     };
 
     await chrome.storage.sync.set({ settings: defaultSettings });
